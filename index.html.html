@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bankinter | Simulador de Elegibilidade Empresarial</title>
+<style>body,*{font-family:Arial,Helvetica,sans-serif!important}</style>
+<style>
+:root{--or:#ff6b00;--ord:#cc5200;--orl:#fff3eb;--bk:#0d0d0d;--gd:#2a2a2a;--gm:#6b6b6b;--gl:#f4f4f2;--gr:#1a7a3e;--grl:#edfaf3;--re:#c0392b;--rel:#fdf3f2;--bl:#1a4faf;--bll:#eff6ff;--r:12px;--sh:0 4px 24px rgba(0,0,0,.08)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f7f6f3;color:var(--bk);min-height:100vh}
+header{background:var(--bk);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.lb{width:34px;height:34px;background:var(--or);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:18px;font-weight:900;color:#fff}
+.lt{font-size:17px;font-weight:700;color:#fff}.lt span{color:var(--or)}
+.hb{background:rgba(255,107,0,.15);border:1px solid rgba(255,107,0,.3);color:var(--or);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600}
+.hero{background:linear-gradient(135deg,#0d0d0d,#1a1a1a 50%,#2a1500);padding:60px 40px 72px}
+.hi{max-width:680px}
+.htag{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,.12);border:1px solid rgba(255,107,0,.25);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;color:var(--or);letter-spacing:.8px;text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(28px,5vw,48px);color:#fff;line-height:1.1;margin-bottom:16px}
+.hero h1 em{color:var(--or);font-style:italic}
+.hero p{font-size:16px;color:rgba(255,255,255,.6);line-height:1.7;max-width:520px;margin-bottom:36px}
+.hs{display:flex;gap:36px}
+.hsv{font-family:'DM Serif Display',serif;font-size:30px;color:var(--or);line-height:1;margin-bottom:3px}
+.hsl{font-size:12px;color:rgba(255,255,255,.45);font-weight:500}
+.main{max-width:1040px;margin:0 auto;padding:40px 20px 80px}
+.pw{background:#fff;border-radius:var(--r);padding:24px 32px;margin-bottom:28px;box-shadow:var(--sh)}
+.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.pl{font-size:13px;font-weight:600;color:var(--gm);text-transform:uppercase;letter-spacing:.8px}
+.pn{font-size:13px;color:var(--gm)}.pn strong{color:var(--or);font-weight:700}
+.ps{display:flex;align-items:center}
+.si{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.si::after{content:'';position:absolute;top:17px;left:50%;width:100%;height:2px;background:#e8e8e4;z-index:0;transition:background .4s}
+.si:last-child::after{display:none}
+.si.d::after{background:var(--or)}
+.sic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative;z-index:1;transition:all .3s;border:2px solid #e8e8e4;background:#fff;color:#b0b0a8}
+.si.a .sic{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 0 0 4px rgba(255,107,0,.15)}
+.si.d .sic{background:var(--or);border-color:var(--or);color:#fff}
+.sil{font-size:11px;font-weight:600;color:#b0b0a8;margin-top:7px;text-align:center;white-space:nowrap}
+.si.a .sil,.si.d .sil{color:var(--or)}
+.scr{display:none}
+.scr.on{display:block;animation:fup .35s ease}
+@keyframes fup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ch{background:linear-gradient(135deg,var(--or),var(--ord));padding:28px 36px;display:flex;align-items:center;gap:18px}
+.ci{width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ct{font-family:'DM Serif Display',serif;font-size:24px;color:#fff;line-height:1.2}
+.cs{font-size:13px;color:rgba(255,255,255,.72);margin-top:3px}
+.cb{padding:36px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.fg.c1{grid-template-columns:1fr}
+.fi{display:flex;flex-direction:column;gap:7px}
+label{font-size:13px;font-weight:600;color:var(--gd)}
+.req{color:var(--or);margin-left:2px}
+.hint{font-weight:400;color:var(--gm);margin-left:5px;font-size:12px}
+input[type=text],input[type=number],input[type=email],select{width:100%;padding:13px 15px;border:1.5px solid #e4e4df;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--bk);background:#fafaf8;transition:all .2s;outline:none}
+input:focus,select:focus{border-color:var(--or);background:#fff;box-shadow:0 0 0 3px rgba(255,107,0,.1)}
+.err-inp{border-color:var(--re)!important}
+.ferr{font-size:12px;color:var(--re);display:none;margin-top:2px}
+.ferr.on{display:block}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b6b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:40px}
+.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:6px}
+.rc input[type=radio]{display:none}
+.rc label{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 12px;border:2px solid #e4e4df;border-radius:11px;cursor:pointer;text-align:center;transition:all .2s;background:#fafaf8;font-size:12px;font-weight:600;color:var(--gd)}
+.rci{font-size:24px;display:block}
+.rc input:checked+label{border-color:var(--or);background:var(--orl);color:var(--ord)}
+.rc label:hover{border-color:rgba(255,107,0,.4);background:#fff}
+.rv{font-family:'DM Serif Display',serif;font-size:26px;color:var(--or);line-height:1}
+.ru{font-size:13px;color:var(--gm)}
+input[type=range]{width:100%;height:6px;-webkit-appearance:none;background:#e4e4df;border-radius:3px;outline:none;padding:0;border:none;box-shadow:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--or);cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(255,107,0,.3)}
+.ua{border:2px dashed #d8d8d3;border-radius:11px;padding:26px 18px;text-align:center;cursor:pointer;transition:all .2s;background:#fafaf8;position:relative}
+.ua:hover{border-color:var(--or);background:var(--orl)}
+.ua input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.u-ico{font-size:28px;margin-bottom:8px}
+.u-txt{font-size:13px;font-weight:600;color:var(--gd);margin-bottom:3px}
+.u-hint{font-size:11px;color:var(--gm)}
+.ufiles{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.ufi{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--grl);border-radius:8px;border:1px solid rgba(26,122,62,.2)}
+.fn{flex:1;font-size:12px;font-weight:500;color:var(--gd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs{font-size:11px;color:var(--gm)}
+.fr{background:none;border:none;cursor:pointer;font-size:15px;color:var(--gm);padding:2px;line-height:1}
+.ibox{display:flex;gap:12px;padding:14px 18px;border-radius:10px;margin-top:8px}
+.ibox.warn{background:#fff8eb;border:1px solid rgba(244,196,48,.35)}
+.ibox.info{background:var(--bll);border:1px solid rgba(26,79,175,.2)}
+.ibox.dng{background:var(--rel);border:1px solid rgba(192,57,43,.2)}
+.ii{font-size:18px;flex-shrink:0;margin-top:1px}
+.it{font-size:13px;color:var(--gd);line-height:1.6}
+.it strong{font-weight:600}
+.chk{display:flex;align-items:flex-start;gap:11px;padding:14px 18px;background:var(--bll);border:1px solid rgba(26,79,175,.2);border-radius:10px;cursor:pointer;margin-bottom:10px}
+.chk input[type=checkbox]{width:19px;height:19px;min-width:19px;accent-color:var(--or);cursor:pointer;margin-top:1px}
+.chk span{font-size:13px;line-height:1.6;color:var(--gd)}
+.chk span a{color:var(--or);font-weight:600}
+.sb{background:#f7f6f3;border-radius:11px;padding:22px;margin-bottom:22px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.si2{padding:11px;background:#fff;border-radius:8px;border:1px solid #f0f0ec}
+.sl{font-size:10px;color:var(--gm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.sv{font-weight:600;font-size:14px}
+.ss{font-size:12px;color:var(--gm)}
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid #f0f0ec}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:13px 26px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-p{background:var(--or);color:#fff}
+.btn-p:hover{background:var(--ord);transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,0,.3)}
+.btn-s{background:#f0f0ec;color:var(--gd)}
+.btn-s:hover{background:#e4e4df}
+.btn-lg{padding:17px 38px;font-size:17px}
+.ld-w{padding:60px 36px;text-align:center}
+.ld-s{width:60px;height:60px;border:4px solid #f0f0ec;border-top-color:var(--or);border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 28px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-t{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:6px}
+.ld-b{font-size:13px;color:var(--gm);margin-bottom:32px}
+.ld-st{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;text-align:left}
+.lds{display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:10px;background:#f7f6f3;font-size:13px;color:var(--gm);transition:all .4s}
+.lds.p{background:var(--orl);color:var(--ord);font-weight:600}
+.lds.dk{background:var(--grl);color:var(--gr);font-weight:600}
+.lds-i{font-size:17px;flex-shrink:0}
+.ex-w{padding:60px 36px;text-align:center}
+.ex-i{font-size:60px;margin-bottom:20px}
+.ex-t{font-family:'DM Serif Display',serif;font-size:30px;color:var(--re);margin-bottom:14px}
+.ex-r{font-size:15px;color:var(--gm);max-width:460px;margin:0 auto 28px;line-height:1.7}
+.ex-b{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.rh{padding:44px 36px;text-align:center}
+.rh.el{background:linear-gradient(135deg,var(--gr),#0f5a2e)}
+.rh.nel{background:linear-gradient(135deg,var(--re),#922b21)}
+.rh.rev{background:linear-gradient(135deg,#d4890a,#a0640a)}
+.rbadge{display:inline-flex;align-items:center;gap:7px;padding:7px 18px;border-radius:20px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);font-size:11px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;margin-bottom:18px}
+.sring{width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);border:4px solid rgba(255,255,255,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:18px auto}
+.sn{font-family:'DM Serif Display',serif;font-size:52px;color:#fff;line-height:1;font-style:italic}
+.sm{font-size:13px;color:rgba(255,255,255,.55);margin-top:2px}
+.rv2{font-family:'DM Serif Display',serif;font-size:clamp(24px,3.5vw,36px);color:#fff;margin:16px 0 10px;line-height:1.2}
+.rsb{font-size:15px;color:rgba(255,255,255,.7);max-width:480px;margin:0 auto;line-height:1.6}
+.rb{padding:36px}
+.gw{text-align:center;padding:28px 0 20px}
+.gl2{font-size:12px;font-weight:600;color:var(--gm);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+.gt{height:14px;background:linear-gradient(90deg,#e74c3c,#f39c12 30%,#f1c40f 50%,#27ae60 70%,#2ecc71);border-radius:7px;position:relative;margin:0 auto 10px;max-width:480px}
+.gn{position:absolute;top:-7px;width:4px;height:28px;background:var(--bk);border-radius:2px;transform:translateX(-50%);transition:left 1.4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gti{display:flex;justify-content:space-between;max-width:480px;margin:0 auto;font-size:10px;color:var(--gm);font-weight:600}
+.bg2{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.bc{padding:18px 14px;border-radius:11px;border:1.5px solid #e8e8e4;text-align:center;background:#fff}
+.bl2{font-size:10px;font-weight:700;color:var(--gm);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.bn{font-family:'DM Serif Display',serif;font-size:34px;font-style:italic;margin-bottom:6px}
+.bb{height:5px;background:#f0f0ec;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.bf{height:100%;border-radius:3px;transition:width 1s ease}
+.bw{font-size:10px;color:var(--gm)}
+.rea{display:flex;align-items:flex-start;gap:11px;padding:12px 16px;border-radius:9px;margin-bottom:9px;font-size:13px;line-height:1.5}
+.rea.pos{background:var(--grl);border:1px solid rgba(26,122,62,.2);color:#0d5a2e}
+.rea.neg{background:var(--rel);border:1px solid rgba(192,57,43,.2);color:#7a1f18}
+.rea.neu{background:var(--bll);border:1px solid rgba(26,79,175,.2);color:#1a3a7a}
+.ns{background:var(--gl);border-radius:11px;padding:26px 28px;margin-bottom:22px}
+.ns-t{font-size:15px;font-weight:700;color:var(--bk);margin-bottom:18px}
+.ni{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.ni:last-child{margin-bottom:0}
+.nn{width:30px;height:30px;min-width:30px;background:var(--or);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.nc strong{font-size:13px;font-weight:700;display:block;margin-bottom:2px}
+.nc p{font-size:12px;color:var(--gm);line-height:1.5}
+.ra{display:flex;gap:11px;flex-wrap:wrap}
+@media(max-width:700px){
+  header{padding:0 16px}.hero{padding:40px 16px 56px}
+  .main{padding:20px 12px 60px}.pw{padding:18px}.sil{display:none}
+  .ch{padding:22px 20px}.cb{padding:20px}.fg{grid-template-columns:1fr}
+  .rg{grid-template-columns:1fr 1fr}.bg2{grid-template-columns:1fr 1fr}
+  .fnav{flex-direction:column-reverse;gap:10px}.fnav .btn{width:100%;justify-content:center}
+  .ra{flex-direction:column}.ra .btn{justify-content:center}.sg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="lb">B</div><div class="lt">Bankinter <span>Empresas</span></div></div>
+  <div class="hb">🏦 Simulador de Financiamento</div>
+</header>
+<div class="hero">
+  <div class="hi">
+    <div class="htag">⚡ Resultado em menos de 2 minutos</div>
+    <h1>Descubra se a sua empresa é <em>elegível</em> para financiamento</h1>
+    <p>Ferramenta de autoavaliação gratuita. Preencha os dados da sua empresa e obtenha o rating de solvabilidade e elegibilidade para crédito Bankinter — sem contactar um gestor.</p>
+    <div class="hs">
+      <div><div class="hsv">8</div><div class="hsl">critérios analisados</div></div>
+      <div><div class="hsv">0–10</div><div class="hsl">escala de rating</div></div>
+      <div><div class="hsv">100%</div><div class="hsl">automático</div></div>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div class="pw" id="pw">
+    <div class="pt"><span class="pl">Progresso</span><span class="pn">Passo <strong id="snum">1</strong> de <strong>4</strong></span></div>
+    <div class="ps">
+      <div class="si a" data-v="1"><div class="sic">1</div><div class="sil">Empresa</div></div>
+      <div class="si" data-v="2"><div class="sic">2</div><div class="sil">Financeiro</div></div>
+      <div class="si" data-v="3"><div class="sic">3</div><div class="sil">Documentos</div></div>
+      <div class="si" data-v="4"><div class="sic">4</div><div class="sil">Confirmação</div></div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="scr on card" id="S1">
+    <div class="ch"><div class="ci">🏢</div><div><div class="ct">Identificação da Empresa</div><div class="cs">Dados básicos de identificação e caracterização</div></div></div>
+    <div class="cb">
+      <div class="fg">
+        <div class="fi"><label>NIF da Empresa <span class="req">*</span></label><input type="text" id="nif" placeholder="Ex: 512345678"><div class="ferr" id="E-nif">Introduza um NIF válido (9 dígitos)</div></div>
+        <div class="fi"><label>Nome da Empresa <span class="req">*</span></label><input type="text" id="cn" placeholder="Denominação social"><div class="ferr" id="E-cn">Campo obrigatório</div></div>
+      </div>
+      <div class="fg">
+        <div class="fi"><label>Email de Contacto <span class="req">*</span></label><input type="email" id="em" placeholder="empresa@exemplo.pt"><div class="ferr" id="E-em">Email inválido</div></div>
+        <div class="fi"><label>Telefone <span class="hint">(opcional)</span></label><input type="text" id="ph" placeholder="910 000 000"></div>
+      </div>
+      <div class="fg c1">
+        <div class="fi">
+          <label>Setor de Atividade <span class="req">*</span></label>
+          <select id="sec">
+            <option value="">Selecione o setor principal...</option>
+            <optgroup label="Setores Elegíveis">
+              <option value="tech">Tecnologia e Software</option>
+              <option value="ind">Indústria e Manufatura</option>
+              <option value="con">Construção e Imobiliário</option>
+              <option value="ret">Comércio a Retalho</option>
+              <option value="who">Comércio por Grosso</option>
+              <option value="srv">Serviços às Empresas</option>
+              <option value="hlt">Saúde e Farmácia</option>
+              <option value="agr">Agricultura e Agroindustria</option>
+              <option value="tur">Turismo e Hotelaria</option>
+              <option value="trp">Transportes e Logística</option>
+              <option value="eng">Energia e Ambiente</option>
+              <option value="edu">Educação e Formação</option>
+              <option value="fod">Alimentação e Restauração</option>
+              <option value="oth">Outro Setor</option>
+            </optgroup>
+            <optgroup label="Análise Manual Obrigatória">
+              <option value="fin">Serviços Financeiros</option>
+              <option value="rei">Investimento Imobiliário</option>
+            </optgroup>
+            <optgroup label="Setores Excluídos">
+              <option value="gam">Jogos e Apostas</option>
+              <option value="wep">Armamento</option>
+              <option value="tob">Tabaco</option>
+              <option value="cry">Criptoativos</option>
+            </optgroup>
+          </select>
+          <div class="ferr" id="E-sec">Por favor selecione o setor</div>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="fi">
+          <label>Anos de Atividade <span class="req">*</span></label>
+          <select id="yrs">
+            <option value="">Selecione...</option>
+            <option value="0">Menos de 1 ano (Startup)</option>
+            <option value="1">1 a 2 anos</option>
+            <option value="3">2 a 5 anos</option>
+            <option value="7">5 a 10 anos</option>
+            <option value="10">Mais de 10 anos</option>
+          </select>
+          <div class="ferr" id="E-yrs">Por favor selecione</div>
+        </div>
+        <div class="fi">
+          <label>Número de Colaboradores</label>
+          <select id="emp">
+            <option value="5">1 a 10 (Microempresa)</option>
+            <option value="25">11 a 50 (Pequena)</option>
+            <option value="100">51 a 250 (Média)</option>
+            <option value="500">Mais de 250</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg c1">
+        <div class="fi">
+          <label>Montante de Financiamento Pretendido</label>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end">
+              <div><div class="rv" id="lv">€ 50 000</div><div class="ru">valor aproximado</div></div>
+              <div style="text-align:right;font-size:12px;color:var(--gm)">Mín: €10k &nbsp;|&nbsp; Máx: €5M</div>
+            </div>
+            <input type="range" id="la" min="10000" max="5000000" step="10000" value="50000" oninput="document.getElementById('lv').textContent='€ '+parseInt(this.value).toLocaleString('pt-PT')">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gm)"><span>€10 000</span><span>€5 000 000</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="fnav"><div></div><button class="btn btn-p" onclick="nxt(1)">Continuar →</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="scr card" id="S2">
+    <div class="ch"><div class="ci">📊</div><div><div class="ct">Dados Financeiros</div><div class="cs">Indicadores económico-financeiros do último exercício</div></div></div>
+    <div class="cb">
+      <div class="fg">
+        <div class="fi"><label>Volume de Negócios Anual <span class="req">*</span> <span class="hint">(€)</span></label><input type="number" id="rev" placeholder="Ex: 500000" min="0"><div class="ferr" id="E-rev">Campo obrigatório</div></div>
+        <div class="fi"><label>Resultado Líquido <span class="req">*</span> <span class="hint">(pode ser negativo, €)</span></label><input type="number" id="net" placeholder="Ex: 45000"><div class="ferr" id="E-net">Campo obrigatório</div></div>
+      </div>
+      <div class="fg">
+        <div class="fi"><label>Total do Ativo <span class="req">*</span> <span class="hint">(€)</span></label><input type="number" id="ast" placeholder="Ex: 1200000" min="0"><div class="ferr" id="E-ast">Campo obrigatório</div></div>
+        <div class="fi"><label>Total do Passivo <span class="req">*</span> <span class="hint">(€)</span></label><input type="number" id="dbt" placeholder="Ex: 850000" min="0"><div class="ferr" id="E-dbt">Campo obrigatório</div></div>
+      </div>
+      <div class="fg">
+        <div class="fi"><label>Ativo Corrente <span class="hint">(caixa+clientes+stocks, €)</span></label><input type="number" id="ca" placeholder="Ex: 280000" min="0"></div>
+        <div class="fi"><label>Passivo Corrente <span class="hint">(dívidas 12 meses, €)</span></label><input type="number" id="cl" placeholder="Ex: 180000" min="0"></div>
+      </div>
+      <div class="fg c1">
+        <div class="fi"><label>EBITDA <span class="hint">(resultado antes juros, impostos e amortizações, €)</span></label><input type="number" id="ebd" placeholder="Ex: 85000"></div>
+      </div>
+      <div class="fg c1">
+        <div class="fi">
+          <label>Crescimento Volume de Negócios vs Ano Anterior <span class="req">*</span></label>
+          <div class="rg">
+            <div class="rc"><input type="radio" name="gr" id="g0" value="-15"><label for="g0"><span class="rci">📉</span>Declínio<br><small style="font-weight:400">&gt;-10%</small></label></div>
+            <div class="rc"><input type="radio" name="gr" id="g1" value="0" checked><label for="g1"><span class="rci">➡️</span>Estável<br><small style="font-weight:400">-10% a +5%</small></label></div>
+            <div class="rc"><input type="radio" name="gr" id="g2" value="10"><label for="g2"><span class="rci">📈</span>Moderado<br><small style="font-weight:400">+5% a +20%</small></label></div>
+            <div class="rc"><input type="radio" name="gr" id="g3" value="25"><label for="g3"><span class="rci">🚀</span>Forte<br><small style="font-weight:400">&gt;+20%</small></label></div>
+          </div>
+        </div>
+      </div>
+      <div class="ibox info" style="margin-top:12px"><span class="ii">ℹ️</span><div class="it">Dados usados <strong>exclusivamente</strong> para calcular o rating de solvabilidade.</div></div>
+      <div class="fnav"><button class="btn btn-s" onclick="go(1)">← Anterior</button><button class="btn btn-p" onclick="nxt(2)">Continuar →</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="scr card" id="S3">
+    <div class="ch"><div class="ci">📋</div><div><div class="ct">Documentos e Declarações</div><div class="cs">Anexe os documentos obrigatórios para validação</div></div></div>
+    <div class="cb">
+      <div class="fg c1"><div class="fi"><label>Balanço Patrimonial <span class="req">*</span> <span class="hint">(último exercício)</span></label>
+        <div class="ua" onclick="document.getElementById('fb').click()"><input type="file" id="fb" accept=".pdf,.xlsx,.xls" onchange="af(this,'ulb')"><div class="u-ico">📄</div><div class="u-txt">Clique para selecionar ou arraste</div><div class="u-hint">PDF ou Excel · Máx. 10MB</div></div><div class="ufiles" id="ulb"></div></div></div>
+      <div class="fg c1"><div class="fi"><label>Demonstração de Resultados <span class="req">*</span></label>
+        <div class="ua" onclick="document.getElementById('fd').click()"><input type="file" id="fd" accept=".pdf,.xlsx,.xls" onchange="af(this,'uld')"><div class="u-ico">📊</div><div class="u-txt">Demonstração de Resultados 2024 ou 2025</div><div class="u-hint">PDF ou Excel · Máx. 10MB</div></div><div class="ufiles" id="uld"></div></div></div>
+      <div class="fg">
+        <div class="fi"><label>Certidão Não Dívida — Finanças <span class="req">*</span></label>
+          <div class="ua" onclick="document.getElementById('ff').click()"><input type="file" id="ff" accept=".pdf" onchange="af(this,'ulf')"><div class="u-ico">🏛️</div><div class="u-txt">Certidão AT</div><div class="u-hint">PDF · Máx. 5MB</div></div><div class="ufiles" id="ulf"></div></div>
+        <div class="fi"><label>Certidão Não Dívida — Seg. Social <span class="req">*</span></label>
+          <div class="ua" onclick="document.getElementById('fs').click()"><input type="file" id="fs" accept=".pdf" onchange="af(this,'uls')"><div class="u-ico">🛡️</div><div class="u-txt">Certidão IGFSS</div><div class="u-hint">PDF · Máx. 5MB</div></div><div class="ufiles" id="uls"></div></div>
+      </div>
+      <div class="fg c1"><div class="fi"><label>Outros Documentos <span class="hint">(opcional)</span></label>
+        <div class="ua" onclick="document.getElementById('fo').click()"><input type="file" id="fo" accept=".pdf,.xlsx,.docx" multiple onchange="af(this,'ulo')"><div class="u-ico">📎</div><div class="u-txt">Documentos adicionais opcionais</div><div class="u-hint">PDF, Excel, Word · Múltiplos ficheiros</div></div><div class="ufiles" id="ulo"></div></div></div>
+      <div class="ibox warn" style="margin-top:6px"><span class="ii">⚠️</span><div class="it"><strong>Segurança:</strong> Canal cifrado TLS 1.3 · Armazenamento AES-256 · Retenção máxima 5 anos.</div></div>
+      <div class="fnav"><button class="btn btn-s" onclick="go(2)">← Anterior</button><button class="btn btn-p" onclick="nxt(3)">Continuar →</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="scr card" id="S4">
+    <div class="ch"><div class="ci">✅</div><div><div class="ct">Confirmação e Submissão</div><div class="cs">Reveja os dados e aceite os termos antes de submeter</div></div></div>
+    <div class="cb">
+      <div class="sb"><div style="font-size:13px;font-weight:700;color:var(--bk);margin-bottom:14px">📋 Resumo da Sua Candidatura</div><div class="sg" id="sg"></div></div>
+      <label class="chk"><input type="checkbox" id="cr"><span>Declaro que li e aceito a <a href="#">Política de Privacidade</a> e o tratamento dos meus dados para análise de crédito, nos termos do RGPD.</span></label>
+      <label class="chk"><input type="checkbox" id="cv"><span>Declaro que todos os dados e documentos fornecidos são verídicos e atuais. Informações falsas implicam responsabilidade legal.</span></label>
+      <label class="chk"><input type="checkbox" id="cc"><span>Autorizo o Bankinter a contactar-me para discussão desta candidatura.</span></label>
+      <div class="ibox info" style="margin-top:14px"><span class="ii">🔒</span><div class="it"><strong>Processo 100% seguro e automático.</strong> Resultado imediato. Casos borderline escalados para gestor em até 48h.</div></div>
+      <div class="fnav"><button class="btn btn-s" onclick="go(3)">← Anterior</button><button class="btn btn-p btn-lg" onclick="sub()">🚀 &nbsp;Calcular Rating e Elegibilidade</button></div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="scr card" id="SL">
+    <div class="ld-w">
+      <div class="ld-s"></div>
+      <div class="ld-t">A analisar a sua empresa...</div>
+      <div class="ld-b">O processo demora alguns segundos</div>
+      <div class="ld-st">
+        <div class="lds" id="l1"><span class="lds-i">🔍</span> Validando dados empresariais</div>
+        <div class="lds" id="l2"><span class="lds-i">📊</span> Calculando rácios financeiros</div>
+        <div class="lds" id="l3"><span class="lds-i">🌐</span> Consultando Informa DB</div>
+        <div class="lds" id="l4"><span class="lds-i">🔗</span> Consultando Dun &amp; Bradstreet</div>
+        <div class="lds" id="l5"><span class="lds-i">⚖️</span> Calculando rating final</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXCLUSION -->
+  <div class="scr card" id="SE">
+    <div class="ex-w">
+      <div class="ex-i">🚫</div>
+      <div class="ex-t" id="et">Não Elegível</div>
+      <div class="ex-r" id="er">A sua empresa não preenche os critérios mínimos.</div>
+      <div style="max-width:440px;margin:0 auto 28px"><div class="ibox dng" style="text-align:left"><span class="ii">⚠️</span><div class="it" id="ed">—</div></div></div>
+      <div class="ex-b">
+        <button class="btn btn-s" onclick="rst()">← Tentar Novamente</button>
+        <button class="btn btn-p" onclick="alert('Integrado com CRM Bankinter.')">📞 Falar com Gestor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="scr" id="SR">
+    <div class="card">
+      <div class="rh" id="rh">
+        <div class="rbadge" id="rbg">⚡ Resultado</div>
+        <div class="sring"><div class="sn" id="scn">—</div><div class="sm">/ 10</div></div>
+        <div class="rv2" id="rvt">A calcular...</div>
+        <div class="rsb" id="rsb"></div>
+      </div>
+      <div class="rb">
+        <div class="gw">
+          <div class="gl2">Posição no Espectro de Rating</div>
+          <div class="gt"><div class="gn" id="gn" style="left:0%"></div></div>
+          <div class="gti"><span>0 — Risco Alto</span><span>5 — Neutro</span><span>6–9 Elegível</span><span>10 — Premium</span></div>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--bk);margin:28px 0 14px">📈 Score por Dimensão</div>
+        <div class="bg2" id="bg2"></div>
+        <div id="rd" style="margin-bottom:24px"></div>
+        <div class="ns" id="ns"></div>
+        <div class="ra">
+          <button class="btn btn-p btn-lg" id="mb" onclick="alert('Integrado com CRM Bankinter.')">📅 Agendar Reunião com Gestor</button>
+          <button class="btn btn-s" onclick="window.print()">🖨️ Imprimir</button>
+          <button class="btn btn-s" onclick="rst()">🔄 Nova Simulação</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var ALL=['S1','S2','S3','S4','SL','SE','SR'];
+function show(id){ALL.forEach(function(s){var e=document.getElementById(s);if(e){e.classList.remove('on');}});var t=document.getElementById(id);if(t){t.classList.add('on');}window.scrollTo({top:0,behavior:'smooth'});}
+function prog(n){document.getElementById('snum').textContent=n;document.querySelectorAll('.si').forEach(function(s){var v=parseInt(s.dataset.v);s.classList.remove('a','d');if(v<n)s.classList.add('d');else if(v===n)s.classList.add('a');});}
+function go(n){prog(n);show('S'+n);}
+function nxt(f){if(!val(f))return;var t=f+1;prog(t);if(t===4)bsum();show('S'+t);}
+function se(iid,eid,show){var i=document.getElementById(iid),e=document.getElementById(eid);if(i)i.classList[show?'add':'remove']('err-inp');if(e)e.classList[show?'add':'remove']('on');}
+function val(s){
+  if(s===1){
+    var ok=true;
+    var raw=document.getElementById('nif').value.trim();
+    var nif=raw.replace(/[\s\.\-]/g,'');
+    var nok=/^\d{9}$/.test(nif);
+    se('nif','E-nif',!nok);if(!nok){ok=false;}else{document.getElementById('nif').value=nif;}
+    var name=document.getElementById('cn').value.trim();
+    se('cn','E-cn',!name);if(!name)ok=false;
+    var em=document.getElementById('em').value.trim();
+    var eok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+    se('em','E-em',!eok);if(!eok)ok=false;
+    var sec=document.getElementById('sec').value;
+    se('sec','E-sec',!sec);if(!sec){ok=false;}
+    else{if(['gam','wep','tob','cry'].indexOf(sec)>=0){excl('Setor Excluído','O setor selecionado não é elegível para financiamento Bankinter.','Este setor está excluído das políticas de crédito por razões regulatórias e de responsabilidade social.');return false;}}
+    var yrs=document.getElementById('yrs').value;
+    se('yrs','E-yrs',!yrs);if(!yrs){ok=false;}
+    else if(yrs==='0'||yrs==='1'){excl('Atividade Insuficiente','A sua empresa tem menos de 2 anos de atividade — critério mínimo não cumprido.','Empresas com menos de 2 anos não são elegíveis para financiamento standard. Consulte os nossos programas para novas empresas.');return false;}
+    return ok;
+  }
+  if(s===2){
+    var ok2=true;
+    [['rev','E-rev'],['net','E-net'],['ast','E-ast'],['dbt','E-dbt']].forEach(function(p){var v=document.getElementById(p[0]).value;var bad=(v===''||v===null||v===undefined);se(p[0],p[1],bad);if(bad)ok2=false;});
+    return ok2;
+  }
+  return true;
+}
+function af(inp,lid){var l=document.getElementById(lid);if(!l||!inp.files.length)return;Array.from(inp.files).forEach(function(f){var ext=(f.name.split('.').pop()||'').toLowerCase();var icons={pdf:'📄',xlsx:'📊',xls:'📊',docx:'📝',doc:'📝'};var d=document.createElement('div');d.className='ufi';d.innerHTML='<span>'+(icons[ext]||'📎')+'</span><span class="fn">'+f.name+'</span><span class="fs">'+(f.size/1024).toFixed(0)+' KB</span><button class="fr" type="button" onclick="this.closest(\'.ufi\').remove()">✕</button>';l.appendChild(d);});}
+function bsum(){var se=document.getElementById('sec'),ye=document.getElementById('yrs');var st=se.options[se.selectedIndex]?se.options[se.selectedIndex].text:'—';var yt=ye.options[ye.selectedIndex]?ye.options[ye.selectedIndex].text:'—';var loan=document.getElementById('lv').textContent;var rev=feur(document.getElementById('rev').value);document.getElementById('sg').innerHTML='<div class="si2"><div class="sl">Empresa</div><div class="sv">'+(document.getElementById('cn').value||'—')+'</div><div class="ss">NIF: '+document.getElementById('nif').value+'</div></div><div class="si2"><div class="sl">Setor</div><div class="sv">'+st+'</div><div class="ss">'+yt+'</div></div><div class="si2"><div class="sl">Volume de Negócios</div><div class="sv">'+rev+'</div></div><div class="si2"><div class="sl">Financiamento</div><div class="sv">'+loan+'</div></div>';}
+function feur(v){if(v===''||v==null)return'—';return'€ '+parseInt(v).toLocaleString('pt-PT');}
+function sub(){if(!document.getElementById('cr').checked||!document.getElementById('cv').checked){alert('Por favor aceite as declarações obrigatórias (RGPD e Veracidade) antes de submeter.');return;}document.getElementById('pw').style.opacity='0.4';show('SL');var ids=['l1','l2','l3','l4','l5'],delays=[700,1500,2300,3100,3900];ids.forEach(function(id,i){setTimeout(function(){if(i>0){document.getElementById(ids[i-1]).classList.remove('p');document.getElementById(ids[i-1]).classList.add('dk');}document.getElementById(id).classList.add('p');},delays[i]);});setTimeout(function(){document.getElementById('l5').classList.remove('p');document.getElementById('l5').classList.add('dk');setTimeout(function(){show('SR');rndr();},700);},4800);}
+function excl(t,r,d){document.getElementById('et').textContent=t;document.getElementById('er').textContent=r;document.getElementById('ed').innerHTML=d;document.getElementById('pw').style.opacity='0.4';show('SE');}
+function rst(){document.getElementById('pw').style.opacity='1';document.querySelectorAll('.lds').forEach(function(s){s.classList.remove('p','dk');});prog(1);show('S1');}
+function calc(){
+  var rev=parseFloat(document.getElementById('rev').value)||0,net=parseFloat(document.getElementById('net').value)||0,ast=parseFloat(document.getElementById('ast').value)||1,dbt=parseFloat(document.getElementById('dbt').value)||0,ca=parseFloat(document.getElementById('ca').value)||0,cl=parseFloat(document.getElementById('cl').value)||1,ebd=parseFloat(document.getElementById('ebd').value)||0;
+  var gro=parseFloat((document.querySelector('input[name="gr"]:checked')||{value:'0'}).value);
+  var yrs=parseInt(document.getElementById('yrs').value)||3,sec=document.getElementById('sec').value;
+  var roa=ast>0?(net/ast)*100:0,fin=0;
+  fin+=roa>10?2.5:roa>5?2.0:roa>2?1.5:roa>0?1.0:roa>-5?0.3:0;
+  var dr=ast>0?dbt/ast:1;fin+=dr<0.3?2.5:dr<0.5?2.0:dr<0.65?1.5:dr<0.8?0.8:0.2;
+  var liq=cl>0?ca/cl:0;fin+=liq>2?2.5:liq>1.5?2.0:liq>1.2?1.5:liq>1?1.0:0.3;
+  var ebm=rev>0?(ebd/rev)*100:0;fin+=ebm>20?2.5:ebm>12?2.0:ebm>6?1.5:ebm>0?0.8:0.2;
+  fin=Math.min(10,fin);
+  var op=0;op+=yrs>=10?3:yrs>=7?2.5:yrs>=5?2.0:yrs>=3?1.5:1.0;op+=rev>5000000?3:rev>1000000?2.5:rev>500000?2.0:rev>100000?1.5:rev>50000?1.0:0.5;op+=gro>=25?3:gro>=10?2:gro>=0?1.5:0.5;var emp=parseInt((document.getElementById('emp')||{value:'5'}).value)||5;op+=emp>=500?1:emp>=100?0.8:emp>=25?0.6:0.4;op=Math.min(10,op);
+  var h=(fin+op)/2,risk=h>7?(7.5+Math.random()*2):h>5?(5+Math.random()*2.5):h>3?(3+Math.random()*2):(1+Math.random()*2);risk=Math.min(10,Math.max(0,risk));
+  var comp=8.5;if(sec==='fin'||sec==='rei')comp=6.5;
+  var f=fin*0.35+op*0.25+risk*0.25+comp*0.15;
+  return{f:Math.round(f*10)/10,fin:Math.round(fin*10)/10,op:Math.round(op*10)/10,risk:Math.round(risk*10)/10,comp:Math.round(comp*10)/10,roa:Math.round(roa*10)/10,dr:Math.round(dr*100),liq:Math.round(liq*100)/100,ebm:Math.round(ebm*10)/10};
+}
+function rndr(){
+  var R=calc(),score=R.f,name=document.getElementById('cn').value||'A sua empresa';
+  document.getElementById('scn').textContent=score.toFixed(1);
+  var rh=document.getElementById('rh'),rbg=document.getElementById('rbg'),rvt=document.getElementById('rvt'),rsb=document.getElementById('rsb'),mb=document.getElementById('mb');
+  if(score>=6&&score<=9){rh.className='rh el';rbg.textContent='✅ ELEGÍVEL PARA FINANCIAMENTO';rvt.textContent=name+' é elegível!';rsb.textContent='Com um rating de '+score+'/10, a sua empresa cumpre os critérios Bankinter. Um gestor entrará em contacto em até 2 dias úteis.';mb.textContent='📅 Agendar Reunião com Gestor';}
+  else if(score>9){rh.className='rh el';rbg.textContent='⭐ PERFIL PREMIUM';rvt.textContent='Perfil de crédito excecional!';rsb.textContent='Rating '+score+'/10 — acesso às melhores condições de financiamento Bankinter.';mb.textContent='🌟 Ver Condições Premium';}
+  else if(score>=5.5){rh.className='rh rev';rbg.textContent='🔄 EM REVISÃO HUMANA';rvt.textContent='Caso borderline — análise manual';rsb.textContent='Rating '+score+'/10 — o seu caso será analisado por um especialista Bankinter em até 48 horas.';mb.textContent='📞 Falar com Especialista';}
+  else{rh.className='rh nel';rbg.textContent='❌ NÃO ELEGÍVEL NESTE MOMENTO';rvt.textContent='Rating abaixo do mínimo exigido';rsb.textContent='Rating '+score+'/10 — mínimo exigido: 6/10. Consulte as recomendações abaixo para melhorar o perfil.';mb.textContent='💬 Consultar Gestor Bancário';}
+  setTimeout(function(){document.getElementById('gn').style.left=(score/10*100)+'%';},400);
+  var dims=[{l:'Financeiro',s:R.fin,w:'35%',c:'#1a4faf'},{l:'Operacional',s:R.op,w:'25%',c:'#1a7a3e'},{l:'Risco Externo',s:R.risk,w:'25%',c:'#6D2E46'},{l:'Compliance',s:R.comp,w:'15%',c:'#cc5200'}];
+  document.getElementById('bg2').innerHTML=dims.map(function(d){return'<div class="bc"><div class="bl2">'+d.l+'</div><div class="bn" style="color:'+d.c+'">'+d.s+'</div><div class="bb"><div class="bf" style="width:'+(d.s*10)+'%;background:'+d.c+'"></div></div><div class="bw">Peso: '+d.w+'</div></div>';}).join('');
+  var reas=[];
+  if(R.roa>5)reas.push({t:'pos',m:'✅ Rentabilidade sólida — ROA de '+R.roa+'%'});else if(R.roa<0)reas.push({t:'neg',m:'⚠️ Resultado líquido negativo — ROA de '+R.roa+'%'});
+  if(R.dr<50)reas.push({t:'pos',m:'✅ Endividamento controlado — '+R.dr+'% do ativo'});else if(R.dr>75)reas.push({t:'neg',m:'⚠️ Endividamento elevado — '+R.dr+'% do ativo total'});
+  if(R.liq>1.5)reas.push({t:'pos',m:'✅ Boa liquidez corrente — rácio '+R.liq});else if(R.liq<1&&R.liq>0)reas.push({t:'neg',m:'⚠️ Liquidez corrente baixa — rácio '+R.liq+' (mínimo: 1.0)'});
+  if(R.ebm>10)reas.push({t:'pos',m:'✅ EBITDA margin saudável — '+R.ebm+'%'});else if(R.ebm<3&&R.ebm!==0)reas.push({t:'neg',m:'⚠️ EBITDA margin baixa — '+R.ebm+'%'});
+  var ye=document.getElementById('yrs'),yv=parseInt(ye.value);
+  if(yv>=7)reas.push({t:'pos',m:'✅ Empresa madura com historial sólido'});else reas.push({t:'neu',m:'ℹ️ Empresa jovem — historial ainda limitado ('+ye.options[ye.selectedIndex].text+')'});
+  document.getElementById('rd').innerHTML='<div style="font-size:15px;font-weight:700;color:var(--bk);margin-bottom:12px">💡 Fatores Determinantes</div>'+reas.map(function(r){return'<div class="rea '+r.t+'">'+r.m+'</div>';}).join('');
+  var ns='';
+  if(score>=6){ns='<div class="ni"><div class="nn">1</div><div class="nc"><strong>Contacto do Gestor</strong><p>Um gestor Bankinter especializado em empresas entrará em contacto em até 2 dias úteis.</p></div></div><div class="ni"><div class="nn">2</div><div class="nc"><strong>Análise Detalhada</strong><p>O gestor solicitará documentação adicional e apresentará condições personalizadas.</p></div></div><div class="ni"><div class="nn">3</div><div class="nc"><strong>Proposta de Financiamento</strong><p>Receberá uma proposta com taxa, prazo e garantias adaptadas ao perfil da sua empresa.</p></div></div>';}
+  else{ns='<div class="ni"><div class="nn">1</div><div class="nc"><strong>Melhore a Saúde Financeira</strong><p>Trabalhe na redução do endividamento e melhoria da liquidez nos próximos meses.</p></div></div><div class="ni"><div class="nn">2</div><div class="nc"><strong>Consulte um Gestor</strong><p>Um especialista orientará os passos para atingir elegibilidade nos próximos 6 a 12 meses.</p></div></div><div class="ni"><div class="nn">3</div><div class="nc"><strong>Reavalie em 6 Meses</strong><p>Após melhorias, volte a simular para verificar a elegibilidade atualizada.</p></div></div>';}
+  document.getElementById('ns').innerHTML='<div class="ns-t">🗺️ Próximos Passos</div>'+ns;
+}
+</script>
+</body>
+</html>
